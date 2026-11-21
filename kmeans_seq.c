@@ -138,5 +138,7 @@ int main(int argc, char *argv[]) {
     free(dataset.dados);
     free(centroides);
     free(labels);
+    free(contagem);
+    free(soma);
     return 0;
 }
