@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <float.h>
+#include <string.h>
 
 #define K 8 // colocar como argumento dps pra testar
 
@@ -50,7 +51,6 @@ float* escolher_centroides(Dataset dataset, int k) {
     float *centroides = malloc(k * d * sizeof(float));
     for (int i = 0; i < K; i++) {
         int ponto_aleatorio = ((long)rand() * (RAND_MAX+1) + rand()) % n;
-        printf("centroide escolhido: %d\n", ponto_aleatorio);
         for (int j = 0; j < d; j++) {
             centroides[i * d + j] = dados[ponto_aleatorio * d + j];
         }
@@ -59,12 +59,12 @@ float* escolher_centroides(Dataset dataset, int k) {
     return centroides;
 }
 
-int* atribuicoes(Dataset dataset, float* centroides, int k) {
+int* atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
     float* dados = dataset.dados;
     int n = dataset.n;
     int d = dataset.d;
 
-    int *labels = malloc(n * sizeof(int));
+    double wcss = 0;
     for (int i = 0; i < n; i++) {
         float menor_dist = FLT_MAX;
         int centroide_mais_proximo = -1;
@@ -79,29 +79,36 @@ int* atribuicoes(Dataset dataset, float* centroides, int k) {
                 centroide_mais_proximo = j;
             }
         }
+        wcss += menor_dist;
         labels[i] = centroide_mais_proximo;
     }
+
+    printf("WCSS: %f\n", wcss);
     return labels;
 }
 
-void verificar_atribuicoes(Dataset dataset, int* labels, int k) {
+void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem, double* soma, int k) {
+    float* dados = dataset.dados;
     int n = dataset.n;
+    int d = dataset.d;
 
-    int contagem[k];
-    for (int i = 0; i < k; i++) {
-        contagem[i] = 0;
-    }
+    memset(contagem, 0, k * sizeof(int));
+    memset(soma, 0, k * d * sizeof(double));
     for (int i = 0; i < n; i++) {
-        contagem[labels[i]]++;
+        int cluster = labels[i];
+        contagem[cluster]++;
+        for (int j = 0; j < d; j++) {
+            soma[cluster * d + j] += dados[i * d + j];
+        }
     }
+
     for (int i = 0; i < k; i++) {
-        printf("%d\n", contagem[i]);
+        if (contagem[i] > 0) {
+            for (int j = 0; j < d; j++) {
+                centroides[i * d + j] = soma[i * d + j] / contagem[i];
+            }
+        }
     }
-    int soma = 0;
-    for (int i = 0; i < k; i++) {
-        soma += contagem[i];
-    }
-    printf("Soma: %d\n", soma);
 }
 
 int main(int argc, char *argv[]) {
@@ -119,17 +126,17 @@ int main(int argc, char *argv[]) {
     }
     normalizar(dataset);
     float* centroides = escolher_centroides(dataset, K);
-    for (int i = 0; i < K; i++) {
-        for (int j = 0; j < dataset.d; j++) {
-            printf("%f; ", centroides[i * dataset.d + j]);
-        }
-        printf("\n");
+    int *labels = malloc(dataset.n * sizeof(int));
+    int *contagem = calloc(K, sizeof(int)); // num de pontos pertencentes a um cluster
+    double *soma = calloc((K*dataset.d), sizeof(double)); // soma de todos os valores de todos os pontos pertencentes a um cluster
+
+    for (int i = 0; i < 10; i++) {
+        labels = atribuicoes(dataset, centroides, labels, K);
+        atualizacoes(dataset, centroides, labels, contagem, soma, K);
     }
-    int* labels = atribuicoes(dataset, centroides, K);
-    verificar_atribuicoes(dataset, labels, K);
 
     free(dataset.dados);
     free(centroides);
-    // free(labels);
+    free(labels);
     return 0;
 }
