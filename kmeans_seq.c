@@ -4,8 +4,9 @@
 #include <math.h>
 #include <float.h>
 #include <string.h>
+#include <omp.h>
 
-#define K 8 // colocar como argumento dps pra testar
+#define K 16
 
 // padronização (z-score)
 // fórmula:
@@ -59,7 +60,7 @@ float* escolher_centroides(Dataset dataset, int k) {
     return centroides;
 }
 
-int* atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
+void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
     float* dados = dataset.dados;
     int n = dataset.n;
     int d = dataset.d;
@@ -83,8 +84,7 @@ int* atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
         labels[i] = centroide_mais_proximo;
     }
 
-    printf("WCSS: %f\n", wcss);
-    return labels;
+    // printf("WCSS: %f\n", wcss);
 }
 
 void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem, double* soma, int k) {
@@ -125,15 +125,21 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     normalizar(dataset);
-    float* centroides = escolher_centroides(dataset, K);
     int *labels = malloc(dataset.n * sizeof(int));
     int *contagem = calloc(K, sizeof(int)); // num de pontos pertencentes a um cluster
     double *soma = calloc((K*dataset.d), sizeof(double)); // soma de todos os valores de todos os pontos pertencentes a um cluster
-
-    for (int i = 0; i < 10; i++) {
-        labels = atribuicoes(dataset, centroides, labels, K);
+    
+    float* centroides = escolher_centroides(dataset, K);
+    double start = omp_get_wtime();
+    for (int i = 0; i < 100; i++) {
+        // printf("it %d: ", (i+1));
+        atribuicoes(dataset, centroides, labels, K);
         atualizacoes(dataset, centroides, labels, contagem, soma, K);
     }
+    double end = omp_get_wtime();
+    double tempo = end - start;
+
+    printf("Tempo medido: %f", tempo);
 
     free(dataset.dados);
     free(centroides);
