@@ -51,7 +51,8 @@ float* escolher_centroides(Dataset dataset, int k) {
 
     float *centroides = malloc(k * d * sizeof(float));
     for (int i = 0; i < K; i++) {
-        int ponto_aleatorio = ((long)rand() * (RAND_MAX+1) + rand()) % n;
+        // int ponto_aleatorio = ((long)rand() * (RAND_MAX+1) + rand()) % n;
+        int ponto_aleatorio = rand() % n;
         for (int j = 0; j < d; j++) {
             centroides[i * d + j] = dados[ponto_aleatorio * d + j];
         }
@@ -84,7 +85,7 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
         labels[i] = centroide_mais_proximo;
     }
 
-    // printf("WCSS: %f\n", wcss);
+    printf("WCSS: %f\n", wcss);
 }
 
 void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem, double* soma, int k) {

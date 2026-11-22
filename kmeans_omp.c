@@ -51,7 +51,8 @@ float* escolher_centroides(Dataset dataset, int k) {
 
     float *centroides = malloc(k * d * sizeof(float));
     for (int i = 0; i < K; i++) {
-        int ponto_aleatorio = ((long)rand() * (RAND_MAX+1) + rand()) % n;
+        // int ponto_aleatorio = ((long)rand() * (RAND_MAX+1) + rand()) % n;
+        int ponto_aleatorio = rand() % n;
         for (int j = 0; j < d; j++) {
             centroides[i * d + j] = dados[ponto_aleatorio * d + j];
         }
