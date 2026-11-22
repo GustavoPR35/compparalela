@@ -69,10 +69,10 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
     for (int i = 0; i < n; i++) {
         float menor_dist = FLT_MAX;
         int centroide_mais_proximo = -1;
-        for (int j = 0; j < K; j++) {
+        for (int j = 0; j < k; j++) {
             float dist = 0;
-            for (int k = 0; k < d; k++) {
-                float diff = (dados[i * d + k] - centroides[j * d + k]);
+            for (int m = 0; m < d; m++) {
+                float diff = (dados[i * d + m] - centroides[j * d + m]);
                 dist += diff * diff;
             }
             if (dist < menor_dist) {
