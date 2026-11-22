@@ -8,6 +8,29 @@
 
 #define K 16
 
+// Intel(R) Core(TM) i3-10100F CPU @ 3.60GHz
+// NVIDIA GeForce GTX 1650 (4 GB)
+
+// Tempos de execução (média de 5 execuções)
+
+// === 1 thread ===
+// Média: 15.670805
+
+// === 2 threads ===
+// Média: 8.5530748
+
+// === 4 threads ===
+// Média: 5.3606974
+
+// === 8 threads ===
+// Média: 4.3967336
+
+// === 16 threads ===
+// Média: 4.0619326
+
+// === 32 threads ===
+// Média: 4.2701784
+
 // padronização (z-score)
 // fórmula:
 // x'_ij = (x_ij - μj)/σj
@@ -66,14 +89,15 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
     int n = dataset.n;
     int d = dataset.d;
 
-    double wcss = 0;
+    // double wcss = 0;
     #pragma omp parallel
     {
         // paralelização static, pois cada thread faz o mesmo trabalho, e não tem desbalanceamento.
         // no loop da variável m (for (int m = 0; m < d; m++)), não compensa a paralelização, pois tem número baixo de iterações (dependendo do número de atributos).
         // além disso, elas já estarão "paralelizadas", por estarem sendo executadas por threads diferentes em iterações diferentes do loop de i for ((int i = 0; i < n; i++)).
         // por fim, é possível usar reduction para o calculo do wcss (preciso dela pra comparar se as versões alcançam o mesmo WCSS a cada iteração, com seed fixa)
-        #pragma omp for reduction(+:wcss)
+        // #pragma omp for reduction(+:wcss)
+        #pragma omp for
         for (int i = 0; i < n; i++)
         {
             float menor_dist = FLT_MAX;
@@ -92,7 +116,7 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
                     centroide_mais_proximo = j;
                 }
             }
-            wcss += menor_dist;
+            // wcss += menor_dist;
             labels[i] = centroide_mais_proximo;
         }
     }
@@ -137,7 +161,7 @@ void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem
 
 int main(int argc, char *argv[]) {
     srand(67);
-    omp_set_num_threads(1);
+    // omp_set_num_threads(8);
     if (argc < 2) {
         printf("Inclua o caminho do dataset.\n");
         return 1;

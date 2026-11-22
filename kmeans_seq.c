@@ -8,6 +8,14 @@
 
 #define K 16
 
+// Intel(R) Core(TM) i3-10100F CPU @ 3.60GHz
+// NVIDIA GeForce GTX 1650 (4 GB)
+
+// Tempo de execução (média de 5 execuções)
+
+// === Sequencial ===
+// Média: 15.273568
+
 // padronização (z-score)
 // fórmula:
 // x'_ij = (x_ij - μj)/σj
@@ -66,7 +74,7 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
     int n = dataset.n;
     int d = dataset.d;
 
-    double wcss = 0;
+    // double wcss = 0;
     for (int i = 0; i < n; i++) {
         float menor_dist = FLT_MAX;
         int centroide_mais_proximo = -1;
@@ -81,11 +89,11 @@ void atribuicoes(Dataset dataset, float* centroides, int* labels, int k) {
                 centroide_mais_proximo = j;
             }
         }
-        wcss += menor_dist;
+        // wcss += menor_dist;
         labels[i] = centroide_mais_proximo;
     }
 
-    printf("WCSS: %f\n", wcss);
+    // printf("WCSS: %f\n", wcss);
 }
 
 void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem, double* soma, int k) {
