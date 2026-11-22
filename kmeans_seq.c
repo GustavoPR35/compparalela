@@ -139,7 +139,7 @@ int main(int argc, char *argv[]) {
     double end = omp_get_wtime();
     double tempo = end - start;
 
-    printf("Tempo medido: %f", tempo);
+    printf("Tempo medido: %f\n", tempo);
 
     free(dataset.dados);
     free(centroides);

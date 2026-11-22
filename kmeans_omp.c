@@ -136,7 +136,7 @@ void atualizacoes(Dataset dataset, float* centroides, int* labels, int* contagem
 
 int main(int argc, char *argv[]) {
     srand(67);
-
+    omp_set_num_threads(1);
     if (argc < 2) {
         printf("Inclua o caminho do dataset.\n");
         return 1;
@@ -154,7 +154,7 @@ int main(int argc, char *argv[]) {
     
     float* centroides = escolher_centroides(dataset, K);
     double start = omp_get_wtime();
-    for (int i = 0; i < 30; i++) {
+    for (int i = 0; i < 100; i++) {
         // printf("it %d: ", (i+1));
         atribuicoes(dataset, centroides, labels, K);
         atualizacoes(dataset, centroides, labels, contagem, soma, K);
@@ -162,7 +162,7 @@ int main(int argc, char *argv[]) {
     double end = omp_get_wtime();
     double tempo = end - start;
 
-    printf("Tempo medido: %f", tempo);
+    printf("Tempo medido: %f\n", tempo);
 
     free(dataset.dados);
     free(centroides);
